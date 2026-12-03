@@ -155,7 +155,13 @@
       localStorage.setItem('susa_chat_fullname', (first + ' ' + last).trim());
       localStorage.setItem('susa_chat_email', email);
     } catch (e) {}
-    tSession = 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    // reuse one training session across page reloads (4-hour window) so the admin page shows one row
+    try {
+      const saved = JSON.parse(localStorage.getItem('susa_tsession') || 'null');
+      if (saved && saved.id && Date.now() - saved.ts < 4 * 3600 * 1000) tSession = saved.id;
+    } catch (e) {}
+    if (!tSession) tSession = 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem('susa_tsession', JSON.stringify({ id: tSession, ts: Date.now() })); } catch (e) {}
     heartbeat();
     setInterval(() => heartbeat(), 30000);
     document.getElementById('gate').style.display = 'none';
