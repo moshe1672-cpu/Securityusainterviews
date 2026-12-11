@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sales Call Cheat Sheet</title>
+<meta name="claude:search" content="A fillable checklist for taking a security-service sales call: assignment type, shifts and guards, scope chips, site conditions, a pricing calculator with sales tax by ZIP, and auto-generated emails to the sales team and client plus a one-click CMS form fill. A dark-or-light form page with numbered steps.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one column clipboard form — numbered steps from the SOP, sticky toolbar with progress + copy. */
@@ -107,6 +108,7 @@ label .help{margin-left:4px}
 .zipmsg{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:1.2em}
 .zipmsg.ok{color:var(--ok)}
 .zipmsg.warn{color:var(--warn)}
+.rush{color:var(--warn);font-weight:600;font-family:var(--mono);font-size:11.5px;text-transform:none;letter-spacing:0}
 footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)}
 @media(prefers-reduced-motion:no-preference){.chip,button{transition:background .12s,color .12s}}
 </style>
@@ -162,7 +164,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
 </section>
 
 <section class="step">
-  <h2><span class="n">3</span>Pricing calculator<span class="help" tabindex="0" role="note" data-tip="Officers, days and hours come from step 1. Rate and minimum are adjustable here. Pick the job-site jurisdiction for sales tax (NY rates per NYS Pub 718 eff. 3/1/2025; NJ 6.625%; FL quoted at a flat 7%). Type the job-site ZIP to auto-pick; Westchester cities, Nassau/Suffolk borders and upstate counties are matched by ZIP. Billed hours = max(actual, minimum); each shift/guard is calculated separately, then summed.">?</span></h2>
+  <h2><span class="n">3</span>Pricing calculator<span class="help" tabindex="0" role="note" data-tip="Officers, days and hours come from step 1. Rate and minimum are adjustable here. Event/Temporary jobs starting within 72 hours of now automatically get +$10/hr (e.g. $45 → $55, mobile $55 → $65). Pick the job-site jurisdiction for sales tax (NY rates per NYS Pub 718 eff. 3/1/2025; NJ 6.625%; FL quoted at a flat 7%). Type the job-site ZIP to auto-pick; Westchester cities, Nassau/Suffolk borders and upstate counties are matched by ZIP. Billed hours = max(actual, minimum); each shift/guard is calculated separately, then summed.">?</span></h2>
   <div class="grid" style="margin-bottom:10px">
     <div class="f"><label for="taxZip">Job-site ZIP code (auto-picks jurisdiction)</label><input type="text" id="taxZip" inputmode="numeric" maxlength="5" placeholder="e.g. 11530"><div class="zipmsg" id="zipMsg"></div></div>
     <div class="f"><label for="taxSel">Sales tax jurisdiction (job site)</label><select class="sel" id="taxSel"></select></div>
@@ -347,9 +349,13 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
     return 1;
   }
   function shiftWord(){ return mode()==='long'?'shift(s)/week':'shift(s)'; }
+  var RUSH_ADD=10, RUSH_HOURS=72;
+  function rushOf(s){ if(mode()!=='short'||!s.dStart) return false; var start=new Date(s.dStart+'T'+(s.tStart||'00:00')); if(isNaN(start)) return false; return (start-Date.now())<RUSH_HOURS*36e5; }
+  function effRate(s){ return num(s.rate,0)+(rushOf(s)?RUSH_ADD:0); }
+  function rateText(s){ return money(effRate(s))+(rushOf(s)?' (incl. $'+RUSH_ADD+' rush)':''); }
   function calcSite(s){
     var hours=hoursOf(s), min=num(s.min,0), billed=Math.max(hours,min), n=shiftsOf(s);
-    return {billed:billed,hours:hours,min:min,n:n,sub:billed*num(s.rate,0)*num(s.officers,0)*n};
+    return {billed:billed,hours:hours,min:min,n:n,rush:rushOf(s),rate:effRate(s),sub:billed*effRate(s)*num(s.officers,0)*n};
   }
   function calcAll(){
     var p=P(), sub=0; p.sites.forEach(function(s){ sub+=calcSite(s).sub; });
@@ -386,7 +392,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
       box.appendChild(el);
     });
   }
-  function shiftLine(s){ var c=calcSite(s); return '<b>'+c.hours+' hrs</b>/shift × <b>'+c.n+'</b> '+shiftWord()+' × '+num(s.officers,0)+' officer(s)'+(c.hours===0?' — set start/end time':''); }
+  function shiftLine(s){ var c=calcSite(s); return '<b>'+c.hours+' hrs</b>/shift × <b>'+c.n+'</b> '+shiftWord()+' × '+num(s.officers,0)+' officer(s)'+(c.hours===0?' — set start/end time':'')+(c.rush?' · <span class="rush">RUSH &lt;72 hrs: +$'+RUSH_ADD+'/hr</span>':''); }
   // Step 3: pricing rows
   function renderSites(){
     var p=P(), box=document.getElementById('sites'); box.innerHTML='';
@@ -395,7 +401,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
       el.innerHTML=
         '<div class="head"><span class="ro" style="flex:1">'+(s.name||('Shift/guard '+(i+1)))+' · '+TYPE_LABEL[s.type]+' · '+schedText(s)+'</span></div>'+
         '<div class="grid p4">'+
-        '<div class="f"><label>Rate $/hr</label><input type="number" data-k="rate" step="0.5" min="0"></div>'+
+        '<div class="f"><label>Base rate $/hr'+(rushOf(s)?' <span class="rush">+$'+RUSH_ADD+' rush</span>':'')+'</label><input type="number" data-k="rate" step="0.5" min="0"></div>'+
         '<div class="f"><label>Minimum hrs</label><input type="number" data-k="min" step="1" min="0"></div>'+
         '<div class="f"><label>Officers</label><div class="ro" data-ro="officers"></div></div>'+
         '<div class="f"><label>'+(mode()==='long'?'Shifts / week':'Shifts')+'</label><div class="ro" data-ro="n"></div></div>'+
@@ -405,7 +411,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
     });
     updateTotals();
   }
-  function subLine(s){ var c=calcSite(s); return 'Billed <b>'+c.billed+' hrs</b>/officer'+(c.hours<c.min&&c.hours>0?' (min applied)':'')+' × '+money(num(s.rate,0))+' × '+num(s.officers,0)+' officer(s) × '+c.n+' '+shiftWord()+' = <b>'+money(c.sub)+'</b>'; }
+  function subLine(s){ var c=calcSite(s); return 'Billed <b>'+c.billed+' hrs</b>/officer'+(c.hours<c.min&&c.hours>0?' (min applied)':'')+' × '+rateText(s)+' × '+num(s.officers,0)+' officer(s) × '+c.n+' '+shiftWord()+' = <b>'+money(c.sub)+'</b>'; }
   function updateTotals(){
     var p=P(), weekly=mode()==='long';
     [].slice.call(document.querySelectorAll('#sites .site')).forEach(function(el){ var s=p.sites[+el.dataset.i]; if(!s) return; var c=calcSite(s); el.querySelector('.sub').innerHTML=subLine(s); el.querySelector('[data-ro=officers]').textContent=num(s.officers,0); el.querySelector('[data-ro=n]').textContent=c.n; });
@@ -414,7 +420,8 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
     tot.innerHTML='<span class="k">Subtotal'+(weekly?' / week':'')+'</span><span class="v">'+money(t.sub)+'</span>'+
       '<span class="k">'+lab+'</span><span class="v">'+(t.tax===null?'TBD':money(t.tax))+'</span>'+
       '<span class="k big">Total'+(weekly?' / week':'')+'</span><span class="v big">'+(t.total===null?money(t.sub)+' + tax TBD':money(t.total))+'</span>';
-    document.getElementById('taxNote').textContent=ti.k==='custom'&&ti.rate===null?'Enter the custom tax rate before quoting.':'';
+    var anyRush=p.sites.some(rushOf);
+    document.getElementById('taxNote').textContent=(ti.k==='custom'&&ti.rate===null?'Enter the custom tax rate before quoting. ':'')+(anyRush?'Short-notice rate applied: event/temporary service starting within 72 hours is billed at +$'+RUSH_ADD+'/hr per officer.':'');
     document.getElementById('taxSel').value=ti.k; document.getElementById('taxCustomWrap').hidden=ti.k!=='custom';
   }
   document.getElementById('shifts').addEventListener('input',function(e){
@@ -445,7 +452,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
   function pricingLines(){
     var p=P(), t=calcAll(), weekly=mode()==='long', out=['3. PRICING'+(weekly?' (per week)':'')];
     p.sites.forEach(function(s,i){ var c=calcSite(s);
-      out.push((s.name||('Shift/guard '+(i+1)))+': '+TYPE_LABEL[s.type]+' @ '+money(num(s.rate,0))+'/hr × '+num(s.officers,0)+' officer(s) × '+c.billed+' billed hrs'+(c.hours<c.min&&c.hours>0?' (min '+c.min+')':'')+' × '+c.n+' '+shiftWord()+' = '+money(c.sub)); });
+      out.push((s.name||('Shift/guard '+(i+1)))+': '+TYPE_LABEL[s.type]+' @ '+rateText(s)+'/hr × '+num(s.officers,0)+' officer(s) × '+c.billed+' billed hrs'+(c.hours<c.min&&c.hours>0?' (min '+c.min+')':'')+' × '+c.n+' '+shiftWord()+' = '+money(c.sub)); });
     out.push('Subtotal: '+money(t.sub));
     var ti=taxInfo(); out.push('Tax ('+ti.label+(ti.pct!==null?' '+ti.pct+'%':'')+'): '+(t.tax===null?'TBD':money(t.tax)));
     out.push('Total'+(weekly?' / week':'')+': '+(t.total===null?money(t.sub)+' + tax TBD':money(t.total)));
@@ -468,7 +475,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
   function taxLabel(){ var ti=taxInfo(); return ti.k==='exempt'?'Sales Tax (non-taxable org)':'Sales Tax ('+ti.label+(ti.pct!==null?' '+ti.pct+'%':'')+')'; }
   function coverageLines(){
     return P().sites.map(function(s,i){ var c=calcSite(s), minApplied=c.hours<c.min&&c.hours>0;
-      return '- '+(s.name||('Shift/guard '+(i+1)))+': '+num(s.officers,0)+' x '+TYPE_LABEL[s.type]+' | '+schedText(s)+' | '+c.hours+' hrs/shift x '+c.n+' '+shiftWord()+' | $'+money2(num(s.rate,0))+'/hr, billing '+c.billed+' hrs'+(minApplied?' (min '+c.min+' applied)':'')+' = $'+money2(c.sub); });
+      return '- '+(s.name||('Shift/guard '+(i+1)))+': '+num(s.officers,0)+' x '+TYPE_LABEL[s.type]+' | '+schedText(s)+' | '+c.hours+' hrs/shift x '+c.n+' '+shiftWord()+' | $'+money2(effRate(s))+'/hr'+(rushOf(s)?' (incl. $'+RUSH_ADD+' rush, <72 hrs notice)':'')+', billing '+c.billed+' hrs'+(minApplied?' (min '+c.min+' applied)':'')+' = $'+money2(c.sub); });
   }
   function emailBody(){
     var t=calcAll(), d=dParts(), cov=coverageLines();
@@ -528,8 +535,8 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
   function clientEmail(){
     var p=P(), first=((state.contactName||'').trim().split(/\s+/)[0])||'there';
     var sched=p.sites.map(function(s,i){ return '- '+(s.name?s.name+': ':'')+num(s.officers,0)+' officer(s), '+schedText(s)+(hoursOf(s)?' ('+hoursOf(s)+' hrs/shift'+(calcSite(s).n>1?', '+calcSite(s).n+' '+shiftWord():'')+')':''); });
-    var seen={}, rates=[]; p.sites.forEach(function(s){ var k=s.type+'|'+num(s.rate,0)+'|'+num(s.min,0); if(seen[k]) return; seen[k]=1;
-      rates.push(RATE_NAME[s.type]+' – $'+money2(num(s.rate,0))+(taxInfo().k==='exempt'?'':' (+tax)')+' per hour, per officer, with a minimum of '+num(s.min,0)+' hours per shift.'); });
+    var seen={}, rates=[]; p.sites.forEach(function(s){ var k=s.type+'|'+effRate(s)+'|'+num(s.min,0); if(seen[k]) return; seen[k]=1;
+      rates.push(RATE_NAME[s.type]+' – $'+money2(effRate(s))+(taxInfo().k==='exempt'?'':' (+tax)')+' per hour, per officer, with a minimum of '+num(s.min,0)+' hours per shift'+(rushOf(s)?' (short-notice rate, service within 72 hours)':'')+'.'); });
     var scope=(state.scope||'').trim()||'[scope to be confirmed]';
     var loc=(state.addr||'').trim(); var siteT=(state.siteType||'').trim();
     return ['Dear '+first+',','',
