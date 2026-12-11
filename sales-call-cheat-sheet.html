@@ -9,39 +9,44 @@
 <style>
 /* Layout: one column clipboard form — numbered steps from the SOP, sticky toolbar with progress + copy. */
 :root{
-  --bg:#f6f5f1; --paper:#ffffff; --fg:#1c1f24; --muted:#6a6f78; --line:#d9d6ce;
+  --bg:#eceff4; --paper:#ffffff; --fg:#1c1f24; --muted:#6a6f78; --line:#d9d6ce; --pagefg:#1c1f24; --pagemuted:#5c6370; --pageline:#cfd5de;
   --accent:#0f4c81; --accent-ink:#ffffff; --field:#fbfaf7; --ok:#2e7d4f; --warn:#b2641a;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#15171b; --paper:#1e2126; --fg:#e8e6e0; --muted:#9a9ea7; --line:#363a42;
+  --bg:#2b3039; --paper:#1e2126; --fg:#e8e6e0; --muted:#9a9ea7; --line:#3a3f48; --pagefg:#e8e6e0; --pagemuted:#9a9ea7; --pageline:#3f4550;
   --accent:#6fa8dc; --accent-ink:#0f1a26; --field:#171a1e; --ok:#6cc08b; --warn:#e0a05a; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#15171b; --paper:#1e2126; --fg:#e8e6e0; --muted:#9a9ea7; --line:#363a42;
+  --bg:#2b3039; --paper:#1e2126; --fg:#e8e6e0; --muted:#9a9ea7; --line:#3a3f48; --pagefg:#e8e6e0; --pagemuted:#9a9ea7; --pageline:#3f4550;
   --accent:#6fa8dc; --accent-ink:#0f1a26; --field:#171a1e; --ok:#6cc08b; --warn:#e0a05a; color-scheme:dark}
 *{box-sizing:border-box}
 input,select,textarea{min-width:0;max-width:100%;box-sizing:border-box}
 input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:36px;text-align:left}
 input::-webkit-date-and-time-value{text-align:left}
 .grid>*,.lead>*{min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--sans);
+body{margin:0;background:var(--bg);color:var(--pagefg);font:15px/1.45 var(--sans);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:760px;margin:0 auto}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line);
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);color:var(--pagefg);padding:14px 0 10px;border-bottom:1px solid var(--pageline);
   display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 header.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
-header.top .sub{font-size:12px;color:var(--muted);font-family:var(--mono)}
+header.top .sub{font-size:12px;color:var(--pagemuted);font-family:var(--mono)}
 .spacer{flex:1}
-.prog{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.prog{font-family:var(--mono);font-size:12px;color:var(--pagemuted);white-space:nowrap}
 button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--fg);padding:7px 12px;font-weight:500}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.lead{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0 6px}
-@media(max-width:760px){.lead{grid-template-columns:1fr 1fr 1fr}}
-@media(max-width:560px){.lead{grid-template-columns:1fr 1fr}}
-.step{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-top:14px;padding:14px 16px 16px}
+.client{margin-top:14px;border-color:var(--accent)}
+.client h2{margin-bottom:12px}
+.lead{display:grid;grid-template-columns:1.05fr 1.05fr minmax(150px,0.9fr) 1.5fr;gap:12px;margin:0 0 12px}
+.lead.meta{grid-template-columns:1.4fr 1fr 1fr;margin-bottom:0}
+.lead input[type=text]{font-size:16px;padding:11px 12px}
+.lead label{font-size:12px}
+@media(max-width:760px){.lead{grid-template-columns:1fr 1fr}.lead.meta{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.lead{grid-template-columns:1fr}.lead.meta{grid-template-columns:1fr}}
+.step{color:var(--fg);background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-top:14px;padding:14px 16px 16px}
 .step h2{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;gap:10px;align-items:baseline}
 .step h2 .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500;min-width:1.6em}
 .step .hint{font-size:13px;color:var(--muted);margin:-4px 0 10px}
@@ -109,7 +114,7 @@ label .help{margin-left:4px}
 .zipmsg.ok{color:var(--ok)}
 .zipmsg.warn{color:var(--warn)}
 .rush{color:var(--warn);font-weight:600;font-family:var(--mono);font-size:11.5px;text-transform:none;letter-spacing:0}
-footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+footer{margin-top:22px;font-size:12px;color:var(--pagemuted);font-family:var(--mono)}
 @media(prefers-reduced-motion:no-preference){.chip,button{transition:background .12s,color .12s}}
 </style>
 </head>
@@ -124,14 +129,20 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
   <button id="clearBtn">New call</button>
 </header>
 
-<div class="lead">
-  <div class="f"><label for="leadName">Company</label><input type="text" id="leadName"></div>
-  <div class="f"><label for="contactName">Contact name</label><input type="text" id="contactName"></div>
-  <div class="f"><label for="leadPhone">Phone</label><input type="text" id="leadPhone" inputmode="tel"></div>
-  <div class="f"><label for="leadEmail">Email</label><input type="text" id="leadEmail" inputmode="email"></div>
-  <div class="f"><label for="callDate">Call date</label><input type="date" id="callDate"></div>
-  <div class="f"><label for="salesRep">Sales rep (you)</label><select class="sel" id="salesRep"><option value="">Select…</option><option>Moshe Sabaah</option><option>Nicholas Miranda</option><option>Krystle Kelly</option><option>Oscar Rodriguez</option><option>Randy D</option><option>Roni Hahitti</option><option>Beni Hahitti</option><option>Rami Hahitti</option><option>Yael Kadosh</option><option>Yisrael Weiner</option></select></div>
-</div>
+<section class="step client">
+  <h2>Client information</h2>
+  <div class="lead">
+    <div class="f"><label for="leadName">Company</label><input type="text" id="leadName" placeholder="Company / organization"></div>
+    <div class="f"><label for="contactName">Contact name</label><input type="text" id="contactName" placeholder="Who you spoke with"></div>
+    <div class="f"><label for="leadPhone">Phone</label><input type="text" id="leadPhone" inputmode="tel" placeholder="(___) ___-____"></div>
+    <div class="f"><label for="leadEmail">Email</label><input type="text" id="leadEmail" inputmode="email" placeholder="name@company.com"></div>
+  </div>
+  <div class="lead meta">
+    <div class="f"><label for="leadSource">How did the client hear about us?</label><select class="sel" id="leadSource"><option value="">Select…</option><option>Google</option><option>Repeat Client</option><option>Referral</option><option>LinkedIn</option><option>Other</option></select></div>
+    <div class="f"><label for="callDate">Call date</label><input type="date" id="callDate"></div>
+    <div class="f"><label for="salesRep">Sales rep (you)</label><select class="sel" id="salesRep"><option value="">Select…</option><option>Moshe Sabaah</option><option>Nicholas Miranda</option><option>Krystle Kelly</option><option>Oscar Rodriguez</option><option>Randy D</option><option>Roni Hahitti</option><option>Beni Hahitti</option><option>Rami Hahitti</option><option>Yael Kadosh</option><option>Yisrael Weiner</option></select></div>
+  </div>
+</section>
 
 <section class="step">
   <h2><span class="n">1</span>Understand the assignment<span class="help" tabindex="0" role="note" data-tip="Gather full details before discussing pricing.">?</span></h2>
@@ -204,7 +215,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
 <section class="step">
   <h2><span class="n">6</span>Email to sales<span class="help" tabindex="0" role="note" data-tip="Built live from everything above. Copy it or open in your mail app (to sales@securityusainc.com, cc yk@securityusainc.com).">?</span></h2>
   <div class="grid">
-    <div class="f"><label for="leadStatus">Status</label><input type="text" id="leadStatus" placeholder="Quote sent / awaiting agreement"></div>
+    <div class="f"><label for="leadStatus">Status</label><select class="sel" id="leadStatus"><option>Awaiting Agreement</option><option>Quote Sent</option><option>Awaiting Client Info</option><option>Agreement Sent</option><option>Agreement Signed</option><option>Payment Pending</option><option>Confirmed / Scheduled</option><option>On Hold</option><option>Lost</option><option>Other</option></select></div>
     <div class="f full"><label for="notes">Notes</label><textarea id="notes"></textarea></div>
   </div>
   <div class="out">
@@ -221,8 +232,6 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
 <section class="step">
   <h2><span class="n">7</span>CMS entry<span class="help" tabindex="0" role="note" data-tip="One click opens the CMS New Client page with every field filled. You review and press Save Client. Needs the one-time Tampermonkey script installed in Chrome.">?</span></h2>
   <div class="grid">
-    <div class="f"><label for="leadSource">How did client hear about us?</label>
-      <select id="leadSource"><option value="">leave blank</option><option>Google</option><option>Repeat Client</option><option>Referral</option><option>LinkedIn</option><option>Other</option></select></div>
     <div class="f"><label for="svcChecks">Services interested in (auto from calculator — type to override)</label><input type="text" id="svcChecks" placeholder="auto from calculator"></div>
     <div class="f full"><label for="repActions">Sales rep actions</label><textarea id="repActions" placeholder="Default text used if left blank"></textarea></div>
   </div>
@@ -492,7 +501,7 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);font-family:var(--mono)
       'Subtotal: $'+money2(t.sub),
       taxLabel()+': '+(t.tax===null?'TBD':'$'+money2(t.tax)),
       'Total'+(mode()==='long'?' (per week)':'')+': '+(t.total===null?'$'+money2(t.sub)+' + tax TBD':'$'+money2(t.total)),
-      'Status: '+tbd('leadStatus'),
+      'Status: '+((state.leadStatus||'').trim()||'Awaiting Agreement'),
       'Notes: '+tbd('notes'),
       '',((state.salesRep||'').trim()||'Thank you')]).join('\n');
   }
